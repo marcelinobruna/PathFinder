@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <link rel="shortcut icon" href="./assets/imgs/logo.png" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caminho Desbravador | Dashboard</title>
+
+    <link rel="stylesheet" href="../css/dashboards.css">
+   
+    <script src="./js/sessao.js"></script>
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+   
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+   
+    <script src="https://kit.fontawesome.com/9f7414eb10.js" crossorigin="anonymous"></script>
+</head>
+
+<body onload="carregarDashboard()">
+
+    <div class="janela">
+        <div class="header-left dash-header">
+            <div class="logo-titulo-dash">
+                <img src="../assets/imgs/logoleoes.png" alt="Logo" class="logo-dash">
+                <h1>Caminho Desbravador</h1>
+            </div>
+
+            <div class="hello">
+                <h3>Olá, <span id="b_usuario">Desbravador</span>!</h3>
+            </div>
+
+            <div class="btn-nav">
+                <a href="../quiz.html">
+                    <h3> Fazer Quiz</h3>
+                </a>
+            </div>
+
+            <div class="btn-nav-white">
+                <a href="../leoes.html">
+                    <h3> Pagina home</h3>
+                </a>
+            </div>
+
+           
+            <div class="btn-logout" onclick="limparSessao()">
+                <h3>Sair</h3>
+            </div>
+        </div>
+
+        <div class="dash">
+            <div id="alerta"></div>
+
+            <div class="cards-estatisticas">
+                <div class="card-stat">
+                    <i class="fas fa-users"></i>
+                    <div class="stat-info">
+                        <h3>Total de Desbravadores</h3>
+                        <p id="totalUsuarios">0</p>
+                    </div>
+                </div>
+                <div class="card-stat">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-info">
+                        <h3>Questionários Respondidos</h3>
+                        <p id="totalRespostas">0</p>
+                    </div>
+                </div>
+                <div class="card-stat">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="stat-info">
+                        <h3>Taxa de Participação</h3>
+                        <p id="taxaParticipacao">0%</p>
+                    </div>
+                </div>
+            </div>
+
+           
+            <div class="graficos-container">
+                <div class="grafico-box">
+                    <h3>Distribuição de Respostas por Pergunta</h3>
+                    <div class="graph">
+                        <canvas id="graficoRespostas"></canvas>
+                    </div>
+                </div>
+
+                <div class="grafico-box">
+                    <h3>DesbravaParticipação</h3>
+                    <div class="graph">
+                        <canvas id="graficoTopUsuarios"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let idUsuarioLogado = sessionStorage.getItem('ID_USUARIO');
+        let nomeUsuario = sessionStorage.getItem('NOME_USUARIO');
+        
+       
+        document.getElementById('b_usuario').innerHTML = nomeUsuario || "Desbravador";
+
+        console.log("=== DASHBOARD CARREGANDO ===");
+        console.log("ID Usuário:", idUsuarioLogado);
+        console.log("Nome Usuário:", nomeUsuario);
+
+        async function carregarDashboard() {
+            console.log("Iniciando carregamento da dashboard...");
+            try {
+                await carregarEstatisticas();
+                await carregarGraficoRespostas();
+                await carregarTopUsuarios();
+                console.log("Dashboard carregada com sucesso!");
+            } catch (error) {
+                console.error("Erro ao carregar dashboard:", error);
+            }
+        }
+
+      
+        async function carregarEstatisticas() {
+            try {
+                console.log("Buscando estatísticas...");
+                const response = await fetch('/quiz/estatisticas', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                console.log("Resposta estatísticas - Status:", response.status);
+                
+                if (response.ok) {
+                    const dados = await response.json();
+                    console.log("Dados de estatísticas:", dados);
+                    document.getElementById('totalUsuarios').innerHTML = dados.totalUsuarios || 0;
+                    document.getElementById('totalRespostas').innerHTML = dados.totalRespostas || 0;
+                    document.getElementById('taxaParticipacao').innerHTML = 
+                        dados.taxaParticipacao ? dados.taxaParticipacao + '%' : '0%';
+                } else {
+                    console.error("Erro ao buscar estatísticas:", response.status);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar estatísticas:', error);
+            }
+        }
+
+       // grafico das alternativa s
+async function carregarGraficoRespostas() {
+    try {
+        console.log("Buscando distribuição de alternativas...");
+        const response = await fetch('/quiz/distribuicao-alternativas', {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        console.log("Resposta distribuição - Status:", response.status);
+        
+        if (response.ok) {
+            const dados = await response.json();
+            console.log("Dados de distribuição de alternativas:", dados);
+            
+            // Mapear números para letras
+            const alternativas = dados.map(item => {
+                switch(parseInt(item.id_resposta)) {
+                    case 1: return 'Alternativa A';
+                    case 2: return 'Alternativa B';
+                    case 3: return 'Alternativa C';
+                    case 4: return 'Alternativa D';
+                    default: return 'Alternativa ' + item.id_resposta;
+                }
+            });
+            
+            const quantidades = dados.map(item => item.total);
+            
+            const ctx = document.getElementById('graficoRespostas').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: alternativas,
+                    datasets: [{
+                        label: 'Total de Respostas',
+                        data: quantidades,
+                        backgroundColor:'rgba(255, 215, 0)',
+                        borderColor:'rgba(255, 215, 0)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Alternativas mais respondidas',
+                            font: { size: 14 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Quantidade de respostas'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Alternativas'
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            console.error("Erro ao buscar distribuição de alternativas:", response.status);
+        }
+    } catch (error) {
+        console.error('Erro ao carregar gráfico de respostas:', error);
+    }
+}
+
+    async function carregarTopUsuarios() {
+    try {
+        console.log("Buscando distribuição por tipo de conhecimento...");
+        const response = await fetch('/quiz/distribuicao-tipo-conhecimento', {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        
+        console.log("Resposta tipo conhecimento - Status:", response.status);
+        
+        if (response.ok) {
+            const dados = await response.json();
+            console.log("Dados de distribuição por tipo:", dados);
+            
+            // Mapear os tipos para nomes mais amigáveis
+            const tipos = dados.map(item => {
+                switch(item.tipo) {
+                    case 'desbravador': return 'Desbravadores';
+                    case 'conhece': return 'Conhecem o Clube';
+                    case 'nao_conhece': return 'Não Conhecem';
+                    default: return item.tipo;
+                }
+            });
+            
+            const quantidades = dados.map(item => item.quantidade);
+            
+            // Destruir gráfico existente se houver
+            const ctx = document.getElementById('graficoTopUsuarios').getContext('2d');
+            
+            // Verificar se já existe um gráfico e destruí-lo
+            if (window.tipoConhecimentoChart) {
+                window.tipoConhecimentoChart.destroy();
+            }
+            
+            // Criar novo gráfico de pizza/rosca
+            window.tipoConhecimentoChart = new Chart(ctx, {
+                type: 'pie',  // ou 'doughnut' para gráfico de rosca
+                data: {
+                    labels: tipos,
+                    datasets: [{
+                        label: 'Usuários por Tipo de Conhecimento',
+                        data: quantidades,
+                        backgroundColor: [
+                            'rgba(255, 215, 0, 0.8)',    // Dourado para Desbravadores
+                            'rgba(54, 162, 235, 0.8)',    // Azul para Conhecem
+                            'rgba(255, 99, 132, 0.8)'     // Vermelho para Não Conhecem
+                        ],
+                        borderColor: [
+                            'rgba(255, 215, 0, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição de Usuários por Nível de Conhecimento',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    return `${label}: ${value} usuários (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            console.error("Erro ao buscar distribuição por tipo de conhecimento:", response.status);
+        }
+    } catch (error) {
+        console.error('Erro ao carregar gráfico de tipos de conhecimento:', error);
+    }
+}0
+    function limparSessao() {
+    sessionStorage.clear();
+    window.location = "../index.html";
+}
+    </script>
+
+</body>
+
+</html>

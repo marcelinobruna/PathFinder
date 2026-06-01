@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Pathfinders | Cadastro</title>
+
+  <script src="./js/sessao.js"></script>
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="icon" href="./assets/icon/favicon2.ico" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  
+
+</head>
+
+<body>
+  <!--header inicio-->
+  <div class="header">
+    <div class="container">
+      <div class="logo-titulo">
+        <img src="assets/imgs/logo.png" alt="Logo" class="logo">
+        <h1 class="titulo">Caminho Desbravador</h1>
+      </div>
+      <ul class="navbar">
+        <li>
+          <a href="index.html">Inicial</a>
+        </li>
+
+        <li>|</li>
+        <li>
+          <a href="login.html">Login</a>
+        </li>
+        <li class="agora">
+          <a href="#">Cadastro</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <!--header fim-->
+
+  <div class="login">
+    <div class="alerta_erro">
+      <div class="card_erro" id="cardErro">
+        <span id="mensagem_erro"></span>
+      </div>
+    </div>
+    <div class="container">
+      <div class="cards card-cadastro">
+        <h2>Bem-vindo</h2>
+        <div class="formulario">
+
+          <div class="campo">
+            <span>Nome:</span>
+            <input id="nome_input" type="text" placeholder="Seu nome" />
+          </div>
+          
+          <div class="campo">
+            <span>E-mail:</span>
+            <input id="email_input" type="text" placeholder="meuemail@provedor.com" />
+          </div>
+          
+          <div class="campo">
+            <span>CPF</span>
+            <input id="cpf_input" type="number" placeholder="***********" />
+          </div>
+          
+          <div class="campo">
+            <span>Data de nascimento</span>
+            <input id="datanasc_input" type="date" placeholder="ano/mes/dia" />
+          </div>
+          
+  
+          <div class="campo-tipo">
+            <span>Você já conhece o Clube de Desbravadores?</span>
+            <div class="botoes-tipo">
+              <button type="button" class="btn-tipo" data-tipo="1" onclick="selecionarTipo(1)">
+                 Sou Desbravador
+              </button>
+              <button type="button" class="btn-tipo" data-tipo="2" onclick="selecionarTipo(2)">
+                 Já conheço
+              </button>
+              <button type="button" class="btn-tipo" data-tipo="3" onclick="selecionarTipo(3)">
+                 Não conheço
+              </button>
+            </div>
+          </div>
+          
+          <div class="campo">
+            <span>Senha:</span>
+            <input id="senha_input" type="password" placeholder="******" />
+          </div>
+          
+          <div class="campo">
+            <span>Confirmação da Senha:</span>
+            <input id="confirmacao_senha_input" type="password" placeholder="******" />
+          </div>
+          
+          <button class="botao" onclick="cadastrar()">Cadastrar</button>
+        </div>
+        <div id="div_aguardar" class="loading-div">
+          <img src="assets/aguarde-orange.gif" id="loading_gif" />
+        </div>
+
+        <div id="div_erros_login"></div>
+      </div>
+    </div>
+  </div>
+
+  <!--footer inicio-->
+  <div class="footer">
+    <div class="container">
+      <h4>Uma vez desbravador sempre desbravador &hearts; caminho desbravador  &copy;</h4>
+      <span class="version">v1.0.0</span>
+    </div>
+  </div>
+  <!--footer fim-->
+</body>
+
+</html>
+
+<script>
+ 
+  var tipoSelecionado = null;
+  
+  function selecionarTipo(tipo) {
+    tipoSelecionado = tipo;
+    var botoes = document.querySelectorAll('.btn-tipo');
+    botoes.forEach(function(botao) {
+      botao.classList.remove('selecionado');
+    });
+
+    var botaoSelecionado = document.querySelector('.btn-tipo[data-tipo="' + tipo + '"]');
+    if (botaoSelecionado) {
+      botaoSelecionado.classList.add('selecionado');
+    }
+    
+    console.log("Tipo de conhecimento selecionado:", tipo);
+  }
+  
+  // Função para validar email
+  function validarEmail(email) {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+  }
+  
+  // Função para validar CPF (apenas números e 11 dígitos)
+  function validarCPF(cpf) {
+    const cpfLimpo = cpf.replace(/\D/g, '');
+    return cpfLimpo.length === 11;
+  }
+  
+  // Função para validar data de nascimento (maior de idade)
+  function validarDataNascimento(dataString) {
+    const data = new Date(dataString);
+    const hoje = new Date();
+    
+    if (isNaN(data.getTime())) return false;
+    
+    let idade = hoje.getFullYear() - data.getFullYear();
+    const mesAtual = hoje.getMonth();
+    const diaAtual = hoje.getDate();
+    const mesNasc = data.getMonth();
+    const diaNasc = data.getDate();
+    
+    if (mesAtual < mesNasc || (mesAtual === mesNasc && diaAtual < diaNasc)) {
+      idade--;
+    }
+    
+    return idade >= 10;
+  }
+  
+  // Função para validar senha forte
+  function validarSenha(senha) {
+    return senha.length >= 6;
+  }
+  
+  function cadastrar() {
+    // Limpa mensagem de erro anterior
+    cardErro.style.display = "none";
+    cardErro.style.backgroundColor = "#ff4d4d";
+    
+    var nomeVar = nome_input.value.trim();
+    var emailVar = email_input.value.trim();
+    var senhaVar = senha_input.value;
+    var confirmacaoSenhaVar = confirmacao_senha_input.value;
+    var cpfVar = cpf_input.value.trim();
+    var dataNascVar = datanasc_input.value;
+    
+    console.log('entrei na função cadastrar');
+
+    
+    if (!nomeVar) {
+      alert(" Por favor, preencha o campo NOME!");
+      return false;
+    }
+    
+    if (!emailVar) {
+      alert(" Por favor, preencha o campo E-MAIL!");
+      return false;
+    }
+    
+    if (!senhaVar) {
+      alert(" Por favor, preencha o campo SENHA!");
+      return false;
+    }
+    
+    if (!confirmacaoSenhaVar) {
+      alert(" Por favor, preencha o campo CONFIRMAÇÃO DE SENHA!");
+      return false;
+    }
+    
+    if (!cpfVar) {
+      alert(" Por favor, preencha o campo CPF!");
+      return false;
+    }
+    
+    if (!dataNascVar) {
+      alert(" Por favor, preencha o campo DATA DE NASCIMENTO!");
+      return false;
+    }
+    
+    
+    if (tipoSelecionado === null) {
+      alert(" Por favor, selecione uma opção sobre seu conhecimento do Clube de Desbravadores!");
+      return false;
+    }
+
+    if (senhaVar !== confirmacaoSenhaVar) {
+      alert(" As senhas não coincidem! Por favor, digite a mesma senha nos dois campos.");
+      return false;
+    }
+    
+    if (!validarSenha(senhaVar)) {
+      alert(" A senha deve ter no mínimo 6 caracteres! Digite uma senha mais segura.");
+      return false;
+    }
+
+    if (!validarEmail(emailVar)) {
+      alert(" E-mail inválido! Digite um e-mail no formato correto (exemplo: usuario@dominio.com)");
+      return false;
+    }
+
+    if (!validarCPF(cpfVar)) {
+      alert(" CPF inválido! Digite exatamente 11 números (apenas dígitos, sem pontos ou traços). Exemplo: 12345678901");
+      return false;
+    }
+
+   
+    if (!validarDataNascimento(dataNascVar)) {
+      alert(" Data de nascimento inválida! Você precisa ter pelo menos 10 anos para se cadastrar. Verifique se a data está correta.");
+      return false;
+    }
+
+    aguardar();
+    
+   
+    var cpfLimpo = cpfVar.replace(/\D/g, '');
+    
+   
+    fetch("/usuarios/cadastrar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        nomeServer: nomeVar,
+        emailServer: emailVar,
+        senhaServer: senhaVar,
+        cpfserver: cpfLimpo,
+        dataNascimentoServer: dataNascVar,
+        idTipoServer: tipoSelecionado
+      }),
+    })
+      .then(function (resposta) {
+        console.log("resposta: ", resposta);
+
+        if (resposta.ok) {
+          alert("✅ Cadastro realizado com sucesso! Redirecionando para tela de Login...");
+          
+          setTimeout(() => {
+            window.location = "login.html";
+          }, 2000);
+
+          limparFormulario();
+          finalizarAguardar();
+        } else {
+          resposta.text().then(texto => {
+            console.error(texto);
+            alert("❌ Erro ao cadastrar: " + texto);
+            finalizarAguardar();
+          });
+        }
+      })
+      .catch(function (erro) {
+        console.log(`#ERRO: ${erro}`);
+        alert("❌ Erro de conexão com o servidor! Verifique sua internet e tente novamente.");
+        finalizarAguardar();
+      });
+
+    return false;
+  }
+
+  function aguardar() {
+    div_aguardar.style.display = "block";
+    loading_gif.style.display = "block";
+  }
+
+  function finalizarAguardar() {
+    div_aguardar.style.display = "none";
+    loading_gif.style.display = "none";
+  }
+
+  function sumirMensagem() {
+    setTimeout(() => {
+      if (cardErro.style.backgroundColor !== "#4CAF50") {
+        cardErro.style.display = "none";
+      }
+    }, 5000);
+  }
+
+  function limparFormulario() {
+    nome_input.value = "";
+    email_input.value = "";
+    senha_input.value = "";
+    confirmacao_senha_input.value = "";
+    cpf_input.value = "";
+    datanasc_input.value = "";
+    
+    tipoSelecionado = null;
+    var botoes = document.querySelectorAll('.btn-tipo');
+    botoes.forEach(function(botao) {
+      botao.classList.remove('selecionado');
+    });
+  }
+</script>

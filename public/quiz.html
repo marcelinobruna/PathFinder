@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> - Quiz</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div id="pontuacaoEJogo">
+        <button id="btnIniciarQuiz" onclick="iniciarQuiz()">INICIAR QUIZ</button>
+
+        <div id="jogo" style="display: none;">
+            <div id="infoQuestao" class="padding-8">
+                <span>Questão atual: <span id="spanNumeroDaQuestaoAtual"></span> de <span id="qtdQuestoes"></span>
+                    questões.</span>
+            </div>
+
+            <div id="perguntaDaQuestaoAtual">
+                <span id="spanQuestaoExibida"></span>
+            </div>
+
+            <div id="infoAlternativas" class="padding-8">
+                <span><em>Escolha uma opção dentre as abaixo:</em></span>
+            </div>
+
+            <div id="opcoes">
+                <span>
+                    <input type="radio" id="primeiraOpcao" name="option" class="radio" value="alternativaA" />
+                    <label for="primeiraOpcao" class="option" id="labelOpcaoUm"></label>
+                </span>
+                <span>
+                    <input type="radio" id="segundaOpcao" name="option" class="radio" value="alternativaB" />
+                    <label for="segundaOpcao" class="option" id="labelOpcaoDois"></label>
+                </span>
+                <span>
+                    <input type="radio" id="terceiraOpcao" name="option" class="radio" value="alternativaC" />
+                    <label for="terceiraOpcao" class="option" id="labelOpcaoTres"></label>
+                </span>
+                <span>
+                    <input type="radio" id="quartaOpcao" name="option" class="radio" value="alternativaD" />
+                    <label for="quartaOpcao" class="option" id="labelOpcaoQuatro"></label>
+                </span>
+            </div>
+
+            <div id="botoes">
+                <button onclick="submeter()" id="btnSubmeter">Submeter resposta</button>
+                <button onclick="avancar()" id="btnProx" disabled>Avançar para próxima questão</button>
+                <button onclick="finalizar()" id="btnfinalizar" disabled>Finalizar</button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
+
+<script>
+    const listaDeQuestoes = [
+        {
+            pergunta: "Você acredita que o clube é importante para a sociedade?",
+            alternativaA: "Muito importante",
+            alternativaB: "Importante",
+            alternativaC: "Pouco importante",
+            alternativaD: "Sem importância"
+        },
+        {
+            pergunta: "Qual área o clube MAIS desenvolve?",
+            alternativaA: "Disciplina",
+            alternativaB: "Liderança",
+            alternativaC: "Espiritualidade",
+            alternativaD: "Trabalho em equipe"
+        },
+        {
+            pergunta: "Como você define o Clube de Desbravadores?",
+            alternativaA: "Projeto social",
+            alternativaB: "Grupo religioso",
+            alternativaC: "Formação de liderança",
+            alternativaD: "Todos os anteriores"
+        },
+        {
+            pergunta: "Qual atividade social do clube você considera mais importante?",
+            alternativaA: "Doação de alimentos",
+            alternativaB: "Visita a asilos/orfanatos",
+            alternativaC: "Ações solidárias",
+            alternativaD: "Campanhas contra drogas"
+        },
+        {
+            pergunta: "Você recomendaria o clube para outras crianças/adolescentes?",
+            alternativaA: "Sim",
+            alternativaB: "Talvez",
+            alternativaC: "Não",
+            alternativaD: "depende"
+        },
+        {
+            pergunta: "O que mais gosta no clube?",
+            alternativaA: "Acampamentos",
+            alternativaB: "Amizades",
+            alternativaC: "Especialidades",
+            alternativaD: "Projetos sociais"
+        }
+    ];
+
+    let respostas = [];
+    let numeroDaQuestaoAtual = 0;
+    let quantidadeDeQuestoes = listaDeQuestoes.length;
+
+  
+    let idUsuarioLogado = sessionStorage.getItem('ID_USUARIO');
+    
+    console.log("ID do usuário logado:", idUsuarioLogado);
+
+    function iniciarQuiz() {
+       
+        idUsuarioLogado = sessionStorage.getItem('ID_USUARIO');
+
+        console.log("ID do usuário logado:", idUsuarioLogado);
+    console.log("Todos os dados do sessionStorage:", sessionStorage);
+        
+        if (!idUsuarioLogado) {
+            alert("Você precisa estar logado para fazer o quiz!");
+            window.location.href = "login.html";
+            return;
+        }
+        
+        document.getElementById('jogo').style.display = "flex";
+        document.getElementById('btnIniciarQuiz').style.display = "none";
+        document.getElementById('qtdQuestoes').innerHTML = quantidadeDeQuestoes;
+        
+        preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual);
+        
+        document.getElementById('btnSubmeter').disabled = false;
+        document.getElementById('btnProx').disabled = true;
+        document.getElementById('btnfinalizar').disabled = true;
+    }
+
+    function preencherHTMLcomQuestaoAtual(index) {
+        habilitarAlternativas(true);
+        const questaoAtual = listaDeQuestoes[index];
+        numeroDaQuestaoAtual = index;
+        
+        document.getElementById("spanNumeroDaQuestaoAtual").innerHTML = Number(index) + 1;
+        document.getElementById("spanQuestaoExibida").innerHTML = questaoAtual.pergunta;
+        document.getElementById("labelOpcaoUm").innerHTML = questaoAtual.alternativaA;
+        document.getElementById("labelOpcaoDois").innerHTML = questaoAtual.alternativaB;
+        document.getElementById("labelOpcaoTres").innerHTML = questaoAtual.alternativaC;
+        document.getElementById("labelOpcaoQuatro").innerHTML = questaoAtual.alternativaD;
+    }
+
+    function submeter() {
+        const options = document.getElementsByName("option");
+        
+        let hasChecked = false;
+        let posicao = 0;
+        
+        for (let i = 0; i < options.length; i++) {
+            if (options[i].checked) {
+                hasChecked = true;
+                posicao = i + 1; 
+                break;
+            }
+        }
+        
+        if (!hasChecked) {
+            alert("Não há alternativas escolhidas. Escolha uma opção.");
+        } else {
+
+            respostas[numeroDaQuestaoAtual] = posicao;
+            
+            console.log(`Questão ${numeroDaQuestaoAtual + 1} respondida: alternativa ${posicao}`);
+            console.log("Respostas até agora:", respostas);
+            
+            document.getElementById('btnSubmeter').disabled = true;
+            document.getElementById('btnProx').disabled = false;
+            habilitarAlternativas(false);
+        }
+    }
+
+    function habilitarAlternativas(trueOrFalse) {
+        let opcaoEscolhida = !trueOrFalse;
+        
+        document.getElementById('primeiraOpcao').disabled = opcaoEscolhida;
+        document.getElementById('segundaOpcao').disabled = opcaoEscolhida;
+        document.getElementById('terceiraOpcao').disabled = opcaoEscolhida;
+        document.getElementById('quartaOpcao').disabled = opcaoEscolhida;
+    }
+
+    function avancar() {
+        numeroDaQuestaoAtual++;
+        document.getElementById('btnProx').disabled = true;
+        document.getElementById('btnSubmeter').disabled = false;
+        desmarcarRadioButtons();
+        
+        if (numeroDaQuestaoAtual < quantidadeDeQuestoes) {
+            preencherHTMLcomQuestaoAtual(numeroDaQuestaoAtual);
+        }
+        
+        if (numeroDaQuestaoAtual === quantidadeDeQuestoes - 1) {
+            document.getElementById('btnfinalizar').disabled = false;
+            document.getElementById('btnProx').disabled = true;
+        }
+    }
+
+    function finalizar() {
+        console.log("=== FINALIZANDO QUIZ ===");
+        
+      
+        if (respostas.length !== quantidadeDeQuestoes) {
+            alert(`Você respondeu ${respostas.length} de ${quantidadeDeQuestoes} questões. Complete todas antes de finalizar!`);
+            return;
+        }
+        
+    
+        for (let i = 0; i < respostas.length; i++) {
+            if (!respostas[i]) {
+                alert(`Questão ${i + 1} não foi respondida!`);
+                return;
+            }
+        }
+        
+     
+        let respostasParaEnviar = [];
+        for (let i = 0; i < respostas.length; i++) {
+            respostasParaEnviar.push({
+                id_resposta: parseInt(respostas[i]), 
+                fk_pergunta: i + 1 
+            });
+        }
+        
+        const dados = {
+            fk_usuario: parseInt(idUsuarioLogado),
+            respostas: respostasParaEnviar
+        };
+        
+        console.log("Enviando dados:", JSON.stringify(dados, null, 2));
+        
+        // Enviar para o backend
+        fetch('/quiz/cadastrar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dados)
+        })
+        .then(response => {
+            console.log("Resposta do servidor - Status:", response.status);
+            return response.text();
+        })
+        .then(data => {
+            console.log("Resposta do servidor:", data);
+            alert("Questionário finalizado! Respostas salvas com sucesso!");
+           
+            window.location.href = "/dashboard/dashboard.html"; 
+        })
+        .catch((error) => {
+            console.error("Erro detalhado:", error);
+            alert("Erro ao salvar respostas. Verifique o console para mais detalhes.");
+        });
+    }
+
+    function desmarcarRadioButtons() {
+        const options = document.getElementsByName("option");
+        for (let i = 0; i < options.length; i++) {
+            options[i].checked = false;
+        }
+    }
+    
+    function limparCoresBackgroundOpcoes() {
+      
+    }
+</script>

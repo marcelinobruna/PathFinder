@@ -1,0 +1,254 @@
+/* DASHBOARD ESTILO PADRÃO DO SITE */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap');
+
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Barlow', sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #021b1f, #08313b, #00bb5b);
+  color: white;
+  overflow-x: hidden;
+}
+
+/* ESTRUTURA */
+.janela {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* MENU LATERAL */
+.header-left {
+  position: fixed;
+  left: 0;
+  top: 0;
+
+  width: 250px;
+  height: 100vh;
+
+  background-color: rgba(2, 27, 31, 0.95);
+
+  border-right: 3px solid #d4af37;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+
+  backdrop-filter: blur(10px);
+}
+
+.header-left h1 {
+  color: #d4af37;
+  font-size: 28px;
+}
+
+.header-left a {
+  text-decoration: none;
+}
+
+/* LOGO */
+.logo-titulo-dash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo-dash {
+  width: 70px;
+}
+
+/* USUÁRIO */
+.hello h3 {
+  color: white;
+  font-weight: 400;
+}
+
+.hello span {
+  color: #d4af37;
+  font-weight: 700;
+}
+
+/* BOTÕES */
+.btn-nav,
+.btn-nav-white {
+  width: 80%;
+  padding: 14px;
+  border-radius: 12px;
+
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.btn-nav {
+  background-color: #00bb5b;
+}
+
+.btn-nav:hover {
+  background-color: #02964a;
+  transform: scale(1.04);
+}
+
+.btn-nav h3 {
+  color: white;
+  text-align: center;
+}
+
+.btn-nav-white {
+  background-color: transparent;
+  border: 2px solid #d4af37;
+}
+
+.btn-nav-white:hover {
+  background-color: #d4af37;
+}
+
+.btn-nav-white h3 {
+  color: #d4af37;
+  text-align: center;
+}
+
+.btn-nav-white:hover h3 {
+  color: #021b1f;
+}
+
+/* LOGOUT */
+.btn-logout {
+  width: 80%;
+  padding: 14px;
+
+  border-radius: 12px;
+  
+  background-color: #08313b;
+  border: 2px solid #d4af37;
+
+  transition: 0.3s;
+}
+
+.btn-logout:hover {
+  background-color: #d4af37;
+  transition: scale(1.04);
+}
+
+.btn-logout h3 {
+  color: white;
+  text-align: center;
+}
+
+.btn-logout:hover h3 {
+  color: #021b1f;
+}
+
+
+.dash {
+  margin-left: 250px;
+  width: calc(100% - 250px);
+
+  padding: 30px;
+}
+
+/* kpis */
+.cards-estatisticas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+
+  gap: 25px;
+  margin-bottom: 40px;
+}
+
+.card-stat {
+  background: rgba(255,255,255,0.08);
+
+  border: 1px solid rgba(255,255,255,0.15);
+
+  backdrop-filter: blur(12px);
+
+  border-radius: 20px;
+
+  padding: 25px;
+
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  transition: 0.3s;
+
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.card-stat:hover {
+  transform: translateY(-6px);
+}
+
+.card-stat i {
+  font-size: 45px;
+  color: #d4af37;
+}
+
+.stat-info h3 {
+  color: #d4af37;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.stat-info p {
+  font-size: 36px;
+  font-weight: 700;
+  color: white;
+}
+
+/* GRÁFICOS */
+.graficos-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+
+  gap: 30px;
+}
+
+.grafico-box {
+  background: white;
+
+  border-radius: 20px;
+
+  padding: 25px;
+
+  border: 2px solid #d4af37;
+
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.grafico-box h3 {
+  color: #d4af37;
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background-color: rgba(212,175,55,0.2);
+  color: #d4af37;
+}
+
+th, td {
+  padding: 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+tr:hover {
+  background-color: rgba(255,255,255,0.05);
+}
+
+
